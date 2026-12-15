@@ -90,6 +90,11 @@ object FastCommandRouter {
 
     /** Returns the command if [raw] is a complete simple command, otherwise null. */
     fun parse(raw: String): FastCommand? {
+        when (val french = com.jarvis.assistant.french.FrenchCommands.parse(raw)) {
+            is com.jarvis.assistant.french.FrenchCommands.Parsed.Command -> return french.command
+            com.jarvis.assistant.french.FrenchCommands.Parsed.NeedsModel -> return null
+            null -> Unit
+        }
         val t = Lexicon.clean(raw)
         if (t.isEmpty()) return null
         GuideTopic.parse(t)?.let { return it }

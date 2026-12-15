@@ -6,6 +6,7 @@ import android.os.Build
 import android.text.InputType
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import com.jarvis.assistant.agent.ProtectedApps
 
 /** A numbered snapshot of what's on screen. Element ids are only valid until the next snapshot. */
 class ScreenSnapshot(
@@ -31,7 +32,7 @@ object ScreenReader {
             if (w.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) return@mapNotNull null
             val root = w.root ?: return@mapNotNull null
             if (root.packageName?.toString() == service.packageName) return@mapNotNull null
-            Triple(w, root, containsSensitiveContent(root))
+            Triple(w, root, ProtectedApps.isProtected(root.packageName?.toString()) || containsSensitiveContent(root))
         }
         val app = roots.firstOrNull { it.first.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.first.isActive }
             ?: roots.firstOrNull { it.first.type == AccessibilityWindowInfo.TYPE_APPLICATION }
@@ -42,6 +43,7 @@ object ScreenReader {
         out.append("Screen size: ${screen.width()}x${screen.height()}. Foreground app: ${foreground ?: "unknown"}\n")
         for ((w, root, private) in roots) {
             out.append("-- ${windowType(w.type)} window: ${w.title ?: root.packageName} --\n")
+            if (ProtectedApps.isProtected(root.packageName?.toString())) { out.append("(${ProtectedApps.MESSAGE} Only back and home work here.)\n"); continue }
             if (private) { out.append("(private: this window has a password field, so its contents are not shown)\n"); continue }
             walk(root, 0, elements, out, screen, maxElements)
         }

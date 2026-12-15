@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_to_jarvis">Partager avec Jarvis</string>
+    <string name="share_passage">Texte partagé</string>
+    <string name="share_read">Lire à voix haute</string>
+    <string name="share_summarize">Résumer</string>
+    <string name="share_reply">Rédiger une réponse</string>
+    <string name="share_summary">Résumé</string>
+    <string name="share_draft">Brouillon de réponse</string>
+    <string name="share_copy">Copier</string>
+    <string name="share_copied">Copié.</string>
+    <string name="share_empty">Sélectionne du texte dans une autre appli et partage-le avec Jarvis.</string>
+    <string name="share_too_long">Sélectionne 64 000 caractères au maximum et recommence.</string>
+    <string name="share_unlock">Déverrouille ton téléphone pour continuer.</string>
+    <string name="share_need_voice">Télécharge la voix Kokoro dans les réglages pour lire à voix haute hors ligne.</string>
+    <string name="share_voice_failed">La voix n\'a pas pu lire ce texte. Vérifie les réglages de voix dans Jarvis.</string>
+    <string name="share_reading">Lecture…</string>
+    <string name="share_summarizing">Je résume…</string>
+    <string name="share_drafting">Je rédige une réponse…</string>
+    <string name="share_need_model">Le modèle intégré n\'a pas répondu. Vérifie qu\'il est activé et téléchargé, ou essaie un texte plus court.</string>
+    <string name="share_model_failed">Aucun modèle n\'a répondu. Vérifie tes modèles ou essaie un texte plus court.</string>
+    <string name="share_stopped">Arrêté.</string>
+</resources>

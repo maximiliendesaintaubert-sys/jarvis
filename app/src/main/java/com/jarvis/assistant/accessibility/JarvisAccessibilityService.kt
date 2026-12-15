@@ -11,6 +11,7 @@ import android.graphics.Bitmap
 import android.app.KeyguardManager
 import com.jarvis.assistant.apps.ScreenItem
 import com.jarvis.assistant.apps.YouTubeAction
+import com.jarvis.assistant.agent.ProtectedApps
 import com.jarvis.assistant.agent.SensitiveActions
 import android.os.Build
 import android.os.Bundle
@@ -106,13 +107,21 @@ class JarvisAccessibilityService : AccessibilityService() {
         check(!getSystemService(KeyguardManager::class.java).isKeyguardLocked) { "Unlock the device to continue." }
     }
 
+    /** Nothing is tapped, typed or photographed while a bank, payment or password app is on the screen. */
+    private fun requireUnprotected() {
+        requireUnlocked()
+        val shown = runCatching { windows }.getOrDefault(emptyList()).mapNotNull { it.root?.packageName?.toString() } +
+            listOfNotNull(rootInActiveWindow?.packageName?.toString())
+        check(shown.none { ProtectedApps.isProtected(it) }) { ProtectedApps.MESSAGE }
+    }
+
     fun readScreen(maxElements: Int = 300): ScreenSnapshot {
         requireUnlocked()
         return ScreenReader.capture(this, maxElements).also { snapshot = it }
     }
 
     private fun element(id: Int): AccessibilityNodeInfo {
-        requireUnlocked()
+        requireUnprotected()
         val seen = snapshot ?: error("Read the screen again.")
         val node = seen.elements[id] ?: error("Element unavailable.")
         check(node.refresh() && node.isVisibleToUser) { "The screen changed. Use the new screen list." }
@@ -122,13 +131,35 @@ class JarvisAccessibilityService : AccessibilityService() {
     /** The text or description of element [id] on the last screen read ("" if unknown). */
     fun labelOf(id: Int): String {
         val n = snapshot?.elements?.get(id) ?: return ""
-        return (n.text ?: n.contentDescription)?.toString().orEmpty()
+        return nameOf(n)
+    }
+
+    /**
+     * What an element does, for deciding whether it needs a yes. An element without a label of its own (an icon, or a row
+     * whose text is a separate view) is named after what is inside it, or after its id.
+     */
+    private fun nameOf(n: AccessibilityNodeInfo): String {
+        (n.text?.toString()?.ifBlank { null } ?: n.contentDescription?.toString()?.ifBlank { null })?.let { return it }
+        val inside = mutableListOf<String>()
+        fun collect(node: AccessibilityNodeInfo, depth: Int) {
+            if (depth > 4 || inside.size >= 8) return
+            for (i in 0 until node.childCount) {
+                val child = node.getChild(i) ?: continue
+                if (child.isClickable) continue // a button of its own, checked when it is tapped
+                (child.text?.toString()?.ifBlank { null } ?: child.contentDescription?.toString()?.ifBlank { null })?.let { inside += it }
+                collect(child, depth + 1)
+            }
+        }
+        collect(n, 0)
+        inside.maxByOrNull { SensitiveActions.risk(it) }?.let { return it }
+        val idWords = n.viewIdResourceName?.substringAfter(":id/").orEmpty().lowercase().split('_', '-').filter { it.isNotEmpty() }
+        return idWords.firstOrNull { SensitiveActions.needsConfirmation(it) } ?: idWords.joinToString(" ")
     }
 
     /** Screenshot as JPEG, scaled so its width is at most [maxWidth]. Returns bytes and the scale used. */
     @RequiresApi(Build.VERSION_CODES.R)
     fun screenshot(maxWidth: Int = 720): Pair<ByteArray, Float> {
-        requireUnlocked()
+        requireUnprotected()
         check(Settings(this).allowScreenshots) { "Screenshots are turned off in Settings." }
         val latch = CountDownLatch(1)
         var result: Pair<ByteArray, Float>? = null
@@ -185,9 +216,13 @@ class JarvisAccessibilityService : AccessibilityService() {
     /** The label of the smallest listed element under the point (x, y), for checking what a tap there would press. */
     fun labelAt(x: Float, y: Float): String {
         val r = Rect()
-        val hit = snapshot?.elements?.values?.filter { n -> n.getBoundsInScreen(r); r.contains(x.toInt(), y.toInt()) }
-            ?.minByOrNull { n -> n.getBoundsInScreen(r); r.width().toLong() * r.height() } ?: return ""
-        return (hit.text ?: hit.contentDescription)?.toString().orEmpty()
+        fun area(n: AccessibilityNodeInfo): Long { n.getBoundsInScreen(r); return r.width().toLong() * r.height() }
+        val under = snapshot?.elements?.values?.filter { n -> n.getBoundsInScreen(r); r.contains(x.toInt(), y.toInt()) }
+            ?.sortedBy(::area).orEmpty()
+        val hit = under.firstOrNull() ?: return ""
+        // An icon can sit inside a labelled button, so the button around it counts too.
+        val button = under.firstOrNull { it.isClickable }
+        return listOfNotNull(hit, button).map(::nameOf).maxByOrNull { SensitiveActions.risk(it) }.orEmpty()
     }
 
     /** Taps the screen point (x, y), for things the element list doesn't show (seen in a screenshot). */
@@ -207,7 +242,7 @@ class JarvisAccessibilityService : AccessibilityService() {
         gesture(Path().apply { moveTo(x1, y1); lineTo(x2, y2) }, durationMs)
 
     private fun gesture(path: Path, durationMs: Long): Boolean {
-        requireUnlocked()
+        requireUnprotected()
         val latch = CountDownLatch(1)
         var ok = false
         val desc = GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path, 0, durationMs)).build()

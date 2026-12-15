@@ -1,5 +1,6 @@
 package com.jarvis.assistant.contacts
 
+import com.jarvis.assistant.french.FrenchText
 import com.jarvis.assistant.router.AppMatcher
 
 data class PhoneNumber(val number: String, val type: String, val primary: Boolean = false)
@@ -64,20 +65,20 @@ object Translit {
 object ContactMatcher {
     /** Words people use for family members; each row is one person, so "mom" finds a contact saved as "Mummy". */
     private val KIN = listOf(
-        setOf("mom", "mother", "mummy", "mama", "maa", "ma", "mum", "ammi", "amma", "mommy", "mammi", "mummi", "mumma", "mamma"),
-        setOf("dad", "father", "papa", "pappa", "daddy", "abbu", "baba", "pa"),
-        setOf("brother", "bhai", "bhaiya", "bro", "bhaijaan"),
-        setOf("sister", "didi", "behen", "bhen", "sis", "baji"),
-        setOf("wife", "biwi", "patni"),
-        setOf("husband", "pati"),
-        setOf("grandmother", "nani", "dadi", "granny", "grandma"),
-        setOf("grandfather", "nana", "dada", "grandpa"),
+        setOf("mom", "mother", "mummy", "mama", "maa", "ma", "mum", "ammi", "amma", "mommy", "mammi", "mummi", "mumma", "mamma", "maman", "mere"),
+        setOf("dad", "father", "papa", "pappa", "daddy", "abbu", "baba", "pa", "pere"),
+        setOf("brother", "bhai", "bhaiya", "bro", "bhaijaan", "frere"),
+        setOf("sister", "didi", "behen", "bhen", "sis", "baji", "soeur"),
+        setOf("wife", "biwi", "patni", "femme", "epouse"),
+        setOf("husband", "pati", "mari"),
+        setOf("grandmother", "nani", "dadi", "granny", "grandma", "mamie", "mami"),
+        setOf("grandfather", "nana", "dada", "grandpa", "papi", "papy"),
     )
     private val TITLES = setOf("mr", "mrs", "ms", "dr", "sir", "madam", "ji", "uncle", "aunty", "auntie", "shri", "the")
 
     fun normalizeName(raw: String): String {
         val roman = if (Translit.hasDevanagari(raw)) Translit.toRoman(raw) else raw
-        return roman.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+        return FrenchText.stripAccents(roman.lowercase()).replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
     }
 
     private fun tokens(s: String) = normalizeName(s).split(' ').filter { it.isNotEmpty() && it !in TITLES }
@@ -114,7 +115,8 @@ object ContactMatcher {
     fun pick(answer: String, candidates: List<ContactEntry>): ContactEntry? {
         val a = tokens(answer)
         if (a.isEmpty()) return null
-        val ordinal = mapOf("first" to 0, "pehla" to 0, "pehle" to 0, "1" to 0, "one" to 0, "second" to 1, "doosra" to 1, "dusra" to 1, "2" to 1, "two" to 1, "third" to 2, "teesra" to 2, "3" to 2, "three" to 2)
+        val ordinal = mapOf("first" to 0, "pehla" to 0, "pehle" to 0, "1" to 0, "one" to 0, "second" to 1, "doosra" to 1, "dusra" to 1, "2" to 1, "two" to 1, "third" to 2, "teesra" to 2, "3" to 2, "three" to 2,
+            "premier" to 0, "premiere" to 0, "deuxieme" to 1, "seconde" to 1, "troisieme" to 2)
         a.firstNotNullOfOrNull { ordinal[it] }?.let { idx -> candidates.getOrNull(idx)?.let { return it } }
         val hits = candidates.filter { c -> val t = tokens(c.name); a.any { w -> w in t || t.any { it.startsWith(w) && w.length >= 3 } } }
         if (hits.size == 1) return hits.single()

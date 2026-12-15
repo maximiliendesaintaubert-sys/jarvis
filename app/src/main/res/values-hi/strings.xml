@@ -103,6 +103,7 @@
     <string name="mode_auto">अपने-आप</string>
     <string name="mode_online">ऑनलाइन</string>
     <string name="mode_offline">ऑफ़लाइन</string>
+    <string name="lang_fr">फ़्रेंच · Google</string>
     <string name="lang_en">अंग्रेज़ी · ऑफ़लाइन</string>
     <string name="lang_hi">हिंदी / हिंग्लिश · Google</string>
     <string name="runtime_unsupported">इस बिल्ड में ऑन-डिवाइस रनटाइम नहीं है। इसकी जगह Termux वाला मॉडल या आपके क्लाउड मॉडल इस्तेमाल होते हैं।</string>
@@ -122,6 +123,7 @@
     <string name="mode_auto_hint">छोटे, आसान सवाल आपके फ़ोन वाले मॉडल से। मुश्किल, ताज़ा ख़बरों वाले या हिंदी सवाल इंटरनेट होने पर आपके क्लाउड मॉडल से।</string>
     <string name="mode_online_hint">पहले क्लाउड मॉडल, इंटरनेट न हो तो फ़ोन वाला मॉडल।</string>
     <string name="mode_offline_hint">सिर्फ़ फ़ोन वाला मॉडल जवाब देता है। कुछ भी आपके फ़ोन से बाहर नहीं जाता।</string>
+    <string name="lang_fr_hint">Google से फ़्रेंच सुनता है और फ़ोन की अपनी आवाज़ में फ़्रेंच में जवाब देता है। वेक वर्ड ऑफ़लाइन चलता है।</string>
     <string name="lang_hi_hint">Google की आवाज़ पहचान इस्तेमाल होती है (Google ऐप चाहिए; यह इंटरनेट इस्तेमाल कर सकता है)। जगाने वाला शब्द अब भी ऑफ़लाइन काम करता है। जवाब अंग्रेज़ी में बोले जाते हैं।</string>
     <string name="lang_en_hint">आपके फ़ोन पर ऑफ़लाइन पहचान। सिर्फ़ अंग्रेज़ी।</string>
     <string name="models_title">मॉडल</string>

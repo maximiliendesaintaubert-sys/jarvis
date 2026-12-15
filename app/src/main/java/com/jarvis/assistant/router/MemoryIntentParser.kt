@@ -45,6 +45,7 @@ object MemoryIntentParser {
     fun parse(raw: String): MemoryIntent? {
         val s = raw.trim().replace(GREETING, "").trim()
         if (s.isEmpty()) return null
+        com.jarvis.assistant.french.FrenchCommands.memory(s)?.let { return it }
         teach(s)?.let { return it }
         FORGET.matchEntire(s)?.groupValues?.get(1)?.let { return forget(it) }
         FORGET_HI.matchEntire(s)?.groupValues?.get(1)?.let { return forget(it) }

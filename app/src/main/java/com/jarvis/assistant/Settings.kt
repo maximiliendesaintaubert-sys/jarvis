@@ -281,10 +281,10 @@ class Settings(context: Context) {
         get() = AiMode.parse(prefs.getString("ai_mode", null))
         set(v) = prefs.edit().putString("ai_mode", v.name).apply()
 
-    /** "en" = offline English recognizer; "hi" = Google recognizer in Hindi (also understands Hinglish). */
+    /** "en" = offline English recognizer; "hi" = Google recognizer in Hindi (also understands Hinglish); "fr" = Google recognizer in French. A phone set to French starts in French. */
     var speechLanguage: String
-        get() = prefs.getString("speech_lang", "en") ?: "en"
-        set(v) = prefs.edit().putString("speech_lang", if (v == "hi") "hi" else "en").apply()
+        get() = prefs.getString("speech_lang", null) ?: if (java.util.Locale.getDefault().language == "fr") "fr" else "en"
+        set(v) = prefs.edit().putString("speech_lang", if (v in setOf("hi", "fr")) v else "en").apply()
 
     /** Ask before placing calls or sending messages. */
     var confirmSensitive: Boolean

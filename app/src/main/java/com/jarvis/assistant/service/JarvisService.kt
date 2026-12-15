@@ -40,6 +40,7 @@ import com.jarvis.assistant.ai.Endpoints
 import com.jarvis.assistant.ai.LocalServerManager
 import com.jarvis.assistant.ai.LocalWarmup
 import com.jarvis.assistant.ai.TaskKind
+import com.jarvis.assistant.french.FrenchSpeech
 import com.jarvis.assistant.memory.MemoryStore
 import com.jarvis.assistant.persona.DailyGreeting
 import com.jarvis.assistant.persona.GreetingStore
@@ -337,13 +338,14 @@ class JarvisService : Service() {
     private var lastExchangeAt = 0L
 
     /**
-     * Speaks [text]. If [interruptible] (and the user allows it), the microphone stays open and
+     * Speaks [line]. If [interruptible] (and the user allows it), the microphone stays open and
      * talking over Jarvis stops it and becomes the next command; otherwise the microphone is muted
      * so Jarvis never hears itself. While the phone is locked only [public] lines are spoken (the time, the volume,
      * "I didn't catch that"); answers that may hold private details wait for an unlock.
      */
-    private fun say(text: String, interruptible: Boolean = false, public: Boolean = false, then: () -> Unit = {}) {
-        if (locked && !public && text != UNLOCK_PROMPT) { main.post(then); return }
+    private fun say(line: String, interruptible: Boolean = false, public: Boolean = false, then: () -> Unit = {}) {
+        if (locked && !public && line != UNLOCK_PROMPT) { main.post(then); return }
+        val text = inLanguage(line)
         val id = ++speechId
         val bargeIn = interruptible && settings.interruptByTalking && voice.canTranscribe && voice.isListening
         if (bargeIn) voice.listenWhileSpeaking(text) { stop -> onBargeIn(stop) } else voice.muted = true
@@ -355,6 +357,9 @@ class JarvisService : Service() {
         island { it.speaking(text) { speaker.level() } }
         speaker.speak(text) { if (id == speechId) finishSpeech() }
     }
+
+    /** Jarvis's own sentences in the language the user speaks; a model's answers already are. */
+    private fun inLanguage(text: String) = FrenchSpeech.forLanguage(text, settings.speechLanguage)
 
     private fun finishSpeech() {
         val then = afterSpeech ?: return
@@ -439,7 +444,7 @@ class JarvisService : Service() {
             if (promptIfQuiet) main.postDelayed({
                 // Not muted: if the user starts talking over it, nothing is lost (a stray "yes" is stripped).
                 if (state == State.LISTENING_COMMAND && !voice.speechSinceWake && voice.partialText.isEmpty()) {
-                    val prompt = wakePrompt()
+                    val prompt = inLanguage(wakePrompt())
                     island { it.speaking(prompt) { speaker.level() } }
                     speaker.speak(prompt) { island { if (it.isShowing) it.speakingDone() } }
                 }
@@ -751,9 +756,9 @@ class JarvisService : Service() {
             worker.execute { if (!locked) runCatching { phraseMap = memoryStore.phraseCorrections() } }
         }
         val key = Routine.key(spoken)
-        if (key == "cancel routine" || key == "रूटीन रोकें") { handleCancel(null); return }
-        val resume = key == "continue routine" || key == "रूटीन जारी रखें"
-        val prefix = listOf("run routine", "रूटीन चलाओ").firstOrNull { key == it || key.startsWith("$it ") }
+        if (key == "cancel routine" || key == "annule la routine" || key == "रूटीन रोकें") { handleCancel(null); return }
+        val resume = key == "continue routine" || key == "continue la routine" || key == "रूटीन जारी रखें"
+        val prefix = listOf("run routine", "lance la routine", "रूटीन चलाओ").firstOrNull { key == it || key.startsWith("$it ") }
         val explicitRoutine = resume || prefix != null
         val task = if (explicitRoutine) spoken else PhraseCorrector.apply(spoken, phraseMap)
         // Phrases about the tasks themselves are never tasks: "cancel", "stop that, open YouTube", "what are you doing".
@@ -1014,7 +1019,7 @@ class JarvisService : Service() {
         // A streamed answer was already spoken piece by piece, so the greeting and notes are kept for the next reply.
         val prefix = if (streamed) null else greeting.takePrefix()
         val note = if (streamed) null else pendingNote.also { pendingNote = null }
-        val result = AgentResult(result0.success, listOfNotNull(prefix, note, result0.summary).joinToString(" "))
+        val result = AgentResult(result0.success, listOfNotNull(prefix, note, result0.summary).joinToString(" ", transform = ::inLanguage))
         lastResult = result.summary.takeUnless { locked }
         if (keepInHistory && !locked && settings.aiMode != AiMode.OFFLINE) remember(task, result.summary)
         if (streamed) {
@@ -1190,9 +1195,9 @@ class JarvisService : Service() {
     }
 
     private fun update(message: String) {
-        val text = if (locked) "Unlock to view Jarvis" else message
+        val text = inLanguage(if (locked) "Unlock to view Jarvis" else message)
         status = text
-        if (state == State.WORKING && !text.startsWith("Working on:")) island { it.status(text) }
+        if (state == State.WORKING && !message.startsWith("Working on:")) island { it.status(text) }
         phase = when (state) {
             State.IDLE -> Phase.IDLE
             State.LISTENING_COMMAND -> Phase.LISTENING

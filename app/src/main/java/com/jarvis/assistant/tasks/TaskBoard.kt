@@ -141,6 +141,7 @@ sealed interface TaskControl {
         fun parse(raw: String): TaskControl? {
             val text = raw.trim()
             if (text.isEmpty()) return null
+            com.jarvis.assistant.french.FrenchCommands.control(text)?.let { return it }
             BACKGROUND.matchEntire(text)?.let { return Background(it.groupValues[1].trim().ifEmpty { null }) }
             if (STATUS.matches(text)) return Status
             if (CANCEL.matches(text)) return Cancel(null)

@@ -625,6 +625,7 @@ class VoiceInput(private val context: Context, private val onWake: () -> Unit) {
 
         /** "Stop", "never mind" and the like: the user wants Jarvis to stop, not to do something. */
         fun isStopCommand(text: String): Boolean {
+            if (com.jarvis.assistant.french.FrenchCommands.isStop(text)) return true
             val t = words(text).joinToString(" ")
             return t in setOf("stop", "stop it", "stop that", "stop talking", "cancel", "cancel that", "never mind", "nevermind",
                 "shut up", "be quiet", "quiet", "enough", "that's enough", "thats enough", "okay stop", "ok stop", "wait", "hold on", "no stop")

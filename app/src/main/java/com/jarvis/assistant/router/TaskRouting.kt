@@ -36,6 +36,6 @@ object TaskRouting {
         val words = Lexicon.clean(text).split(' ').filter { it.isNotEmpty() }
         if (words.isEmpty()) return false
         if (words.any(::mentionsPhone)) return false
-        return words.first() in OPENERS
+        return words.first() in OPENERS || com.jarvis.assistant.french.FrenchCommands.isConversation(text)
     }
 }

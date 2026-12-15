@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="routines">Routines</string>
+    <string name="routine_create">Créer la tienne</string>
+    <string name="routine_edit">Modifier la routine</string>
+    <string name="routine_edit_named">Modifier %1$s</string>
+    <string name="routine_run">Lancer</string>
+    <string name="routine_run_named">Lancer %1$s</string>
+    <string name="routine_name">Nom de la routine</string>
+    <string name="routine_add">Ajouter une action</string>
+    <string name="routine_add_notes">Ajouter ton appli de notes</string>
+    <string name="routine_preview">Aperçu et enregistrement</string>
+    <string name="routine_name_needed">Entre un nom que tu peux dire à Jarvis.</string>
+    <string name="routine_steps_needed">Ajoute au moins une action.</string>
+    <string name="routine_duplicate">Une autre routine porte déjà ce nom.</string>
+    <string name="routine_step_row">%1$d. %2$s</string>
+    <string name="routine_delete_ask">Supprimer la routine « %1$s » ?</string>
+    <string name="routine_change">Changer l\'action</string>
+    <string name="routine_up">Monter</string>
+    <string name="routine_down">Descendre</string>
+    <string name="routine_remove">Retirer l\'étape</string>
+    <string name="routine_action">Choisis une action</string>
+    <string name="routine_volume">Volume des médias (%)</string>
+    <string name="routine_timer">Minuteur (minutes)</string>
+    <string name="routine_app">Ouvrir une appli</string>
+    <string name="routine_volume_value">Volume des médias à %1$d%%</string>
+    <string name="routine_timer_value">Minuteur de %1$d min</string>
+    <string name="routine_app_value">Ouvrir %1$s</string>
+    <string name="routine_range">Entre un nombre de %1$d à %2$d.</string>
+    <string name="routine_no_apps">Aucune appli à ouvrir.</string>
+    <string name="routine_app_missing">L\'appli choisie n\'est plus sur ce téléphone.</string>
+    <string name="routine_stopped">Routine arrêtée.</string>
+    <string name="routine_progress">Étape %1$d sur %2$d. %3$s.</string>
+    <string name="routine_failed">%1$s %2$s</string>
+    <string name="routine_continue_hint">Dis ou écris « continue la routine » pour passer cette étape et faire la suite, ou « annule » pour arrêter.</string>
+    <string name="routine_done">%1$s : terminé.</string>
+    <string name="routine_busy">Une autre tâche utilise encore l\'écran. Réessaie dans un instant.</string>
+    <string name="routine_not_paused">Aucune routine en pause.</string>
+    <string name="routine_not_found">Je ne trouve pas cette routine. Vérifie son nom dans Accueil → Routines.</string>
+    <string name="routine_voice_hint">Dis « lance la routine » et son nom, ou écris-le dans l\'accueil.</string>
+    <string name="routine_volume_failed">Android n\'a pas pu régler le volume demandé.</string>
+    <plurals name="routine_partial">
+        <item quantity="one">%1$s terminé. %2$d étape ignorée.</item>
+        <item quantity="many">%1$s terminé. %2$d étapes ignorées.</item>
+        <item quantity="other">%1$s terminé. %2$d étapes ignorées.</item>
+    </plurals>
+</resources>

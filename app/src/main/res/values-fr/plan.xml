@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plan_create">Créer un événement</string>
+    <string name="plan_review">Vérifie ton programme</string>
+    <string name="plan_title">Titre de l\'événement</string>
+    <string name="plan_place">Lieu</string>
+    <string name="plan_packing">À emporter</string>
+    <string name="plan_choose_date">Choisir la date</string>
+    <string name="plan_choose_time">Choisir l\'heure locale</string>
+    <string name="plan_confirm_date">Confirmer la date · %1$s</string>
+    <string name="plan_confirm_time">Choisis l\'heure locale pour « %1$s »</string>
+    <string name="plan_open">Ouvrir dans l\'agenda</string>
+    <string name="plan_reminder">Préparer un rappel des affaires · 30 min avant</string>
+    <string name="plan_bring">Emporter %1$s</string>
+    <string name="plan_calendar_review">Vérifie chaque brouillon, choisis une alerte et enregistre dans ton agenda.</string>
+    <string name="plan_no_calendar">Aucune appli d\'agenda n\'a pu ouvrir ce brouillon. Tes modifications sont toujours là.</string>
+    <string name="plan_clock_gap">Cette heure n\'existe pas (changement d\'heure). Choisis-en une autre.</string>
+    <string name="plan_clock_overlap">Cette heure existe deux fois. Choisis son décalage UTC.</string>
+    <string name="plan_reopen">Rouvre Créer un événement pour revoir le message.</string>
+</resources>

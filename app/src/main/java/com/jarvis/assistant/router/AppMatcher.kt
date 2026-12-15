@@ -1,5 +1,7 @@
 package com.jarvis.assistant.router
 
+import com.jarvis.assistant.french.FrenchText
+
 /** [activity] is the launcher activity, when known: launching it directly works for apps that have no default launch intent. */
 data class AppEntry(val label: String, val packageName: String, val activity: String? = null)
 
@@ -60,10 +62,10 @@ object AppMatcher {
     private val NOISE = setOf("app", "application", "the", "my")
 
     fun cleanQuery(query: String): String =
-        Lexicon.clean(query).split(' ').filter { it.isNotEmpty() && it !in NOISE }.joinToString(" ")
+        FrenchText.stripAccents(Lexicon.clean(query)).split(' ').filter { it.isNotEmpty() && it !in NOISE }.joinToString(" ")
 
     private fun norm(label: String): String =
-        label.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+        FrenchText.stripAccents(label.lowercase()).replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
 
     fun match(query: String, installed: List<AppEntry>, learned: (String) -> String? = { null }): AppMatch {
         val q = cleanQuery(query)

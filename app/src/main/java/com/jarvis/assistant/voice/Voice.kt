@@ -33,7 +33,10 @@ class Speaker(context: Context, private val offlineOnly: Boolean = false) {
     /** Whether the current speech can report its loudness (everything except Android's voice). */
     @Volatile private var measurable = false
 
-    val usingKokoro get() = settings.voiceEngine == "kokoro" && kokoroReady
+    /** Kokoro's model only speaks English, so in French Android's own voice (or a cloud voice) is used. */
+    private val french get() = settings.speechLanguage == "fr"
+
+    val usingKokoro get() = settings.voiceEngine == "kokoro" && kokoroReady && !french
 
     private val kokoroReady get() = Kokoro.isInstalled(app) && !Kokoro.failed
 
@@ -73,7 +76,7 @@ class Speaker(context: Context, private val offlineOnly: Boolean = false) {
     private fun speakLocally(text: String, onDone: () -> Unit) {
         if (offlineOnly) { speak(text, onDone); return }
         // Kokoro when chosen, or as the fallback for a cloud voice; otherwise Android's voice.
-        if (kokoroReady && settings.voiceEngine != "system") {
+        if (kokoroReady && !french && settings.voiceEngine != "system") {
             measurable = true
             speakingWithKokoro = true
             // If Kokoro fails on this sentence (it could not load, or ran out of memory), Android's voice says it instead.
@@ -88,8 +91,8 @@ class Speaker(context: Context, private val offlineOnly: Boolean = false) {
         speakingWithKokoro = false
         speakingWithSystem = true
         measurable = false
-        // Replies are in English, so read them with an English voice whatever the phone's language is.
-        system.locale = java.util.Locale.forLanguageTag(ReplyLanguage.englishTag())
+        // Read replies with a voice of their own language, whatever the phone's language is.
+        system.locale = java.util.Locale.forLanguageTag(ReplyLanguage.voiceTag(settings.speechLanguage))
         system.speak(text, onDone)
     }
 
@@ -98,7 +101,7 @@ class Speaker(context: Context, private val offlineOnly: Boolean = false) {
      * meanwhile. Only Kokoro uses this; the other voices start quickly enough without it.
      */
     fun prepare(text: String) {
-        if (cloudConfig() == null && kokoroReady && settings.voiceEngine != "system") {
+        if (cloudConfig() == null && kokoroReady && !french && settings.voiceEngine != "system") {
             Kokoro.prepare(app, text, settings.kokoroSpeaker, settings.voiceSpeed)
         }
     }
